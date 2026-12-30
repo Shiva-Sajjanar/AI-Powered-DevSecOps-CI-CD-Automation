@@ -111,12 +111,14 @@ pipeline {
                 stage('Kubernetes Deploy') {
             steps {
                 echo 'Deploying application to Minikube Kubernetes...'
-
+                echo 'Checking Kubernetes token length...'
                 withCredentials([string(
                     credentialsId: 'k8s-jenkins-token',
                     variable: 'K8S_TOKEN'
                 )]) {
                     sh '''
+                        printf 'Jenkins token length: '
+                        printf '%s' "$K8S_TOKEN" | wc -c
                         echo "Checking Kubernetes identity..."
                         kubectl \
                         --server=https://127.0.0.1:64083 \
