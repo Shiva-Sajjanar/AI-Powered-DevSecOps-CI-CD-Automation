@@ -113,7 +113,7 @@ pipeline {
                 echo 'Deploying application to Minikube Kubernetes...'
                 echo 'Checking Kubernetes token length...'
                 withCredentials([string(
-                    credentialsId: 'k8s-jenkins-token',
+                    credentialsId: 'k8s-jenkins-token-new',
                     variable: 'K8S_TOKEN'
                 )]) {
                     sh '''
