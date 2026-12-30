@@ -45,7 +45,7 @@ pipeline {
             steps {
                 echo 'Performing static code analysis...'
 
-                withSonarQubeEnv('SonarQube') {
+                withSonarQubeEnv('SonarQube-Server') {
                     sh '''
                         mvn -B sonar:sonar \
                         -Dsonar.projectKey=employee-management \
