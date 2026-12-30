@@ -107,6 +107,42 @@ pipeline {
                 }
             }
         }
+
+                stage('Kubernetes Deploy') {
+            steps {
+                echo 'Deploying application to Minikube Kubernetes...'
+
+                withCredentials([string(
+                    credentialsId: 'k8s-jenkins-token',
+                    variable: 'K8S_TOKEN'
+                )]) {
+                    sh '''
+                        kubectl \
+                        --server=https://127.0.0.1:64083 \
+                        --certificate-authority=/var/lib/jenkins/minikube-ca.crt \
+                        --token="$K8S_TOKEN" \
+                        --namespace=devsecops \
+                        get deployment employee-management
+
+                        kubectl \
+                        --server=https://127.0.0.1:64083 \
+                        --certificate-authority=/var/lib/jenkins/minikube-ca.crt \
+                        --token="$K8S_TOKEN" \
+                        --namespace=devsecops \
+                        set image deployment/employee-management \
+                        employee-management=sajjanar/employee-management:${BUILD_NUMBER}
+
+                        kubectl \
+                        --server=https://127.0.0.1:64083 \
+                        --certificate-authority=/var/lib/jenkins/minikube-ca.crt \
+                        --token="$K8S_TOKEN" \
+                        --namespace=devsecops \
+                        rollout status deployment/employee-management \
+                        --timeout=180s
+                    '''
+                }
+            }
+        }
     }
 
     post {
