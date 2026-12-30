@@ -58,6 +58,31 @@ pipeline {
                 sh 'ls -lh target/*.jar'
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker image...'
+
+                sh '''
+                    docker build --pull \
+                    -t ${APP_NAME}:${BUILD_NUMBER} .
+                '''
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                echo 'Scanning Docker image for vulnerabilities...'
+
+                sh '''
+                    trivy image \
+                    --timeout 20m \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    ${APP_NAME}:${BUILD_NUMBER}
+                '''
+            }
+        }
     }
 
     post {
