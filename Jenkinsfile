@@ -83,6 +83,30 @@ pipeline {
                 '''
             }
         }
+
+        stage('Docker Hub Push') {
+            steps {
+                echo 'Pushing Docker image to Docker Hub...'
+
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds-clean',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+
+                        docker tag ${APP_NAME}:${BUILD_NUMBER} sajjanar/employee-management:${BUILD_NUMBER}
+                        docker tag ${APP_NAME}:${BUILD_NUMBER} sajjanar/employee-management:latest
+
+                        docker push sajjanar/employee-management:${BUILD_NUMBER}
+                        docker push sajjanar/employee-management:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
