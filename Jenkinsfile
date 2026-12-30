@@ -41,6 +41,20 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                echo 'Performing static code analysis...'
+
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        mvn -B sonar:sonar \
+                        -Dsonar.projectKey=employee-management \
+                        -Dsonar.projectName=Employee Management
+                    '''
+                }
+            }
+        }
+
         stage('Package') {
             steps {
                 echo 'Packaging application...'
