@@ -117,6 +117,13 @@ pipeline {
                     variable: 'K8S_TOKEN'
                 )]) {
                     sh '''
+                        echo "Checking Kubernetes identity..."
+                        kubectl \
+                        --server=https://127.0.0.1:64083 \
+                        --certificate-authority=/var/lib/jenkins/minikube-ca.crt \
+                        --token="$K8S_TOKEN" \
+                        auth whoami
+
                         kubectl \
                         --server=https://127.0.0.1:64083 \
                         --certificate-authority=/var/lib/jenkins/minikube-ca.crt \
