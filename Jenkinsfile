@@ -45,7 +45,12 @@ pipeline {
                 echo 'Performing static code analysis...'
 
                 withSonarQubeEnv('SonarQube-Server') {
-                    sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=employee-management -Dsonar.projectName="Employee Management"'
+                    sh '''
+		    mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+		    -Dsonar.projectKey=employee-management \
+		    -Dsonar.projectName="Employee Management" \
+		    -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+		'''
                 }
             }
         }
